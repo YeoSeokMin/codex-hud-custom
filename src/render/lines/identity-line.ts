@@ -23,16 +23,16 @@ function formatTokenCount(count: number): string {
 
 /**
  * Render context breakdown (shown when usage >= 85%)
- * Format: (in: 135K, cache: 2K, ↻2)
+ * Format: (입력: 135K, 캐시: 2K, ↻2)
  */
 function renderContextBreakdown(context: ContextUsage): string {
   const parts: string[] = [];
   
   if (context.inputTokens > 0) {
-    parts.push(`in: ${formatTokenCount(context.inputTokens)}`);
+    parts.push(`입력: ${formatTokenCount(context.inputTokens)}`);
   }
   if (context.cachedTokens > 0) {
-    parts.push(`cache: ${formatTokenCount(context.cachedTokens)}`);
+    parts.push(`캐시: ${formatTokenCount(context.cachedTokens)}`);
   }
   // Show compact count if any compactions occurred
   if (context.compactCount && context.compactCount > 0) {
@@ -83,7 +83,7 @@ export function renderIdentityLine(
       contextDisplay = `${bar} ${percentStr}`;
     } else {
       // Just show token count without bar
-      contextDisplay = colors.dim(`Tokens: ${formatTokenCount(total)}`);
+      contextDisplay = colors.dim(`토큰: ${formatTokenCount(total)}`);
     }
   }
 

@@ -40,7 +40,7 @@ parse_boolean_setting() {
             echo "0"
             ;;
         *)
-            echo "Error: $name must be one of: 1, 0, true, false, on, off, yes, no (got: $raw)" >&2
+            echo "오류: $name 값은 1, 0, true, false, on, off, yes, no 중 하나여야 합니다 (입력: $raw)" >&2
             return 1
             ;;
     esac

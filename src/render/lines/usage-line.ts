@@ -15,14 +15,18 @@ function formatDuration(startTime: Date): string {
   const diffSec = Math.floor(diffMs / 1000);
   const diffMin = Math.floor(diffSec / 60);
   const diffHour = Math.floor(diffMin / 60);
+  const remainMin = diffMin % 60;
 
   if (diffHour > 0) {
-    return `${diffHour}h${diffMin % 60}m`;
+    return `${diffHour}시간 ${remainMin}분`;
   }
   if (diffMin > 0) {
-    return `${diffMin}m`;
+    return `${diffMin}분`;
   }
-  return `${diffSec}s`;
+  if (diffSec > 0) {
+    return `${diffSec}초`;
+  }
+  return '1분 미만';
 }
 
 /**

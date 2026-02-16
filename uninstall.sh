@@ -20,9 +20,9 @@ BACKUP_FILE="$HOME/.codex-hud-backup-aliases"
 MARKER="# codex-hud alias"
 
 # Print functions
-error() { echo -e "${RED}Error:${NC} $1" >&2; exit 1; }
-warn() { echo -e "${YELLOW}Warning:${NC} $1" >&2; }
-info() { echo -e "${GREEN}✓${NC} $1"; }
+error() { echo -e "${RED}오류:${NC} $1" >&2; exit 1; }
+warn() { echo -e "${YELLOW}경고:${NC} $1" >&2; }
+info() { echo -e "${GREEN}[확인]${NC} $1"; }
 step() { echo -e "${BLUE}==>${NC} $1"; }
 header() { echo -e "\n${BOLD}${CYAN}$1${NC}\n"; }
 
@@ -37,11 +37,11 @@ detect_shell() {
 get_zsh_rc_file() {
     if [[ -n "${ZDOTDIR:-}" ]]; then
         if [[ ! -d "$ZDOTDIR" ]]; then
-            error "ZDOTDIR is set but does not exist: $ZDOTDIR"
+            error "ZDOTDIR이 설정되어 있지만 존재하지 않습니다: $ZDOTDIR"
         fi
         local rc_file="$ZDOTDIR/.zshrc"
         if [[ -e "$rc_file" ]] && [[ ! -w "$rc_file" ]]; then
-            error "ZDOTDIR is set but rc file is not writable: $rc_file"
+            error "ZDOTDIR이 설정되어 있지만 rc 파일에 쓰기 권한이 없습니다: $rc_file"
         fi
         echo "$rc_file"
         return 0
@@ -79,12 +79,12 @@ remove_alias() {
     local rc_file="$1"
     
     if [[ ! -f "$rc_file" ]]; then
-        warn "RC file not found: $rc_file"
+        warn "rc 파일을 찾을 수 없습니다: $rc_file"
         return 0
     fi
     
     if ! grep -q "$MARKER" "$rc_file" 2>/dev/null; then
-        info "No codex-hud alias found in $rc_file"
+        info "$rc_file 에 codex-hud alias가 없습니다"
         return 0
     fi
     
@@ -94,7 +94,7 @@ remove_alias() {
     grep -v "$MARKER" "$rc_file" > "$temp_file" || true
     mv "$temp_file" "$rc_file"
     
-    info "Removed codex-hud alias from $rc_file"
+    info "$rc_file 에서 codex-hud alias를 제거했습니다"
 }
 
 # Kill any existing codex-hud tmux sessions
@@ -104,15 +104,15 @@ kill_sessions() {
         sessions=$(tmux list-sessions 2>/dev/null | grep "^codex-hud-" | cut -d: -f1 || true)
         
         if [[ -n "$sessions" ]]; then
-            step "Killing codex-hud tmux sessions..."
+            step "codex-hud tmux 세션 종료 중..."
             for session in $sessions; do
                 tmux kill-session -t "$session" 2>/dev/null || true
-                info "Killed session: $session"
+                info "세션 종료: $session"
             done
         fi
         
         # Also kill any panes running the HUD renderer
-        step "Cleaning up HUD panes..."
+        step "HUD 패널 정리 중..."
         for session in $(tmux list-sessions -F "#{session_name}" 2>/dev/null || true); do
             # Find panes running the codex-hud node process
             for pane in $(tmux list-panes -t "$session" -F "#{pane_id}:#{pane_current_command}" 2>/dev/null || true); do
@@ -123,7 +123,7 @@ kill_sessions() {
                     pane_cmd=$(tmux display-message -p -t "$pane_id" "#{pane_start_command}" 2>/dev/null || true)
                     if [[ "$pane_cmd" == *"codex-hud"* ]] || [[ "$pane_cmd" == *"dist/index.js"* ]]; then
                         tmux kill-pane -t "$pane_id" 2>/dev/null || true
-                        info "Killed HUD pane: $pane_id"
+                        info "HUD 패널 종료: $pane_id"
                     fi
                 fi
             done
@@ -134,7 +134,7 @@ kill_sessions() {
 # Restore original codex alias from backup
 restore_backup() {
     if [[ -f "$BACKUP_FILE" ]]; then
-        step "Restoring original codex alias from backup..."
+        step "백업에서 원래 codex alias 복원 중..."
         
         local shell_name
         shell_name=$(detect_shell)
@@ -144,13 +144,13 @@ restore_backup() {
         if [[ -n "$rc_file" ]] && [[ -f "$rc_file" ]]; then
             # Append the backed up aliases to the rc file
             echo "" >> "$rc_file"
-            echo "# Restored codex alias from codex-hud backup" >> "$rc_file"
+            echo "# codex-hud 백업에서 codex alias 복원" >> "$rc_file"
             cat "$BACKUP_FILE" >> "$rc_file"
-            info "Restored original alias to $rc_file"
+            info "$rc_file 에 원래 alias를 복원했습니다"
             
             # Remove the backup file after restoration
             rm -f "$BACKUP_FILE"
-            info "Removed backup file: $BACKUP_FILE"
+            info "백업 파일 제거: $BACKUP_FILE"
         fi
     fi
 }
@@ -160,7 +160,7 @@ cleanup_fish() {
     local fish_config="$HOME/.config/fish/config.fish"
     if [[ -f "$fish_config" ]]; then
         if grep -q "$MARKER" "$fish_config" 2>/dev/null; then
-            step "Cleaning up fish configuration..."
+            step "fish 설정 정리 중..."
             remove_alias "$fish_config"
         fi
     fi
@@ -168,12 +168,12 @@ cleanup_fish() {
 
 # Main uninstall
 main() {
-    header "Codex HUD Uninstaller"
+    header "Codex HUD 제거 프로그램"
     
     # Detect shell
     local shell_name
     shell_name=$(detect_shell)
-    step "Detected shell: $shell_name"
+    step "감지된 셸: $shell_name"
     
     # Get RC file
     local rc_file
@@ -184,7 +184,7 @@ main() {
     
     # Remove alias from main RC file
     if [[ -n "$rc_file" ]]; then
-        step "Removing alias from $rc_file..."
+        step "$rc_file 에서 alias 제거 중..."
         remove_alias "$rc_file"
     fi
     
@@ -198,7 +198,7 @@ main() {
     for file in "${other_files[@]}"; do
         if [[ "$file" != "$rc_file" ]] && [[ -f "$file" ]]; then
             if grep -q "$MARKER" "$file" 2>/dev/null; then
-                step "Also removing from $file..."
+                step "$file 에서도 제거 중..."
                 remove_alias "$file"
             fi
         fi
@@ -210,25 +210,25 @@ main() {
     # Restore original codex alias from backup
     restore_backup
     
-    header "Uninstall Complete! 🧹"
-    echo "The codex-hud alias has been removed."
+    header "제거 완료!"
+    echo "codex-hud alias를 제거했습니다."
     echo ""
-    echo "To complete the uninstall, either:"
-    echo "  1. Open a new terminal, or"
-    echo "  2. Run: ${CYAN}source $rc_file${NC}"
+    echo "제거를 완료하려면:"
+    echo "  1. 새 터미널을 열거나"
+    echo "  2. 실행: ${CYAN}source $rc_file${NC}"
     echo ""
-    echo "The 'codex' command will now use the original Codex CLI."
+    echo "이제 'codex' 명령은 원래 Codex CLI를 사용합니다."
     
     if [[ -f "$BACKUP_FILE" ]]; then
         echo ""
-        echo "Note: Your original codex alias was backed up to:"
+        echo "참고: 기존 codex alias는 다음 경로에 백업되어 있습니다:"
         echo "  ${CYAN}$BACKUP_FILE${NC}"
         echo ""
-        echo "To restore it manually, copy the alias from that file to your shell config."
+        echo "수동 복원 시 해당 파일의 alias를 셸 설정 파일에 추가하세요."
     fi
     
     echo ""
-    echo "To completely remove codex-hud, you can delete this directory:"
+    echo "codex-hud를 완전히 삭제하려면 다음 디렉토리를 제거하세요:"
     echo "  ${YELLOW}rm -rf $SCRIPT_DIR${NC}"
 }
 

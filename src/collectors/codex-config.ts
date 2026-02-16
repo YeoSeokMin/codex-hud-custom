@@ -101,14 +101,14 @@ export function getMcpServerCount(config: CodexConfig): number {
 export function getApprovalPolicyDisplay(config: CodexConfig): string {
   switch (config.approval_policy) {
     case 'never':
-      return 'auto';
+      return '자동';
     case 'on-failure':
-      return 'on-fail';
+      return '실패시';
     case 'on-request':
-      return 'on-req';
+      return '요청시';
     case 'untrusted':
-      return 'untrust';
+      return '비신뢰';
     default:
-      return config.approval_policy || 'default';
+      return config.approval_policy || '기본';
   }
 }

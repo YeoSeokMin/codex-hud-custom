@@ -88,7 +88,7 @@ export function renderToolsLine(toolActivity: ToolActivity | undefined): string 
   
   // Show total if more calls exist
   if (toolActivity.totalCalls > toolActivity.recentCalls.length) {
-    parts.push(colors.dim(`(${toolActivity.totalCalls} total)`));
+    parts.push(colors.dim(`(총 ${toolActivity.totalCalls}개)`));
   }
   
   if (parts.length === 0) {
@@ -201,17 +201,17 @@ export function renderTokenLine(data: HudData): string | null {
     const cachedInput = usage.cached_input_tokens ?? 0;
     const nonCachedInput = Math.max(0, (usage.input_tokens ?? 0) - cachedInput);
 
-    parts.push(theme.tokenCount(`Tokens: ${formatTokenCount(usage.total_tokens ?? 0)}`));
+    parts.push(theme.tokenCount(`토큰: ${formatTokenCount(usage.total_tokens ?? 0)}`));
 
     const breakdown: string[] = [];
     if (nonCachedInput > 0) {
-      breakdown.push(`in: ${formatTokenCount(nonCachedInput)}`);
+      breakdown.push(`입력: ${formatTokenCount(nonCachedInput)}`);
     }
     if (cachedInput > 0) {
-      breakdown.push(`cache: ${formatTokenCount(cachedInput)}`);
+      breakdown.push(`캐시: ${formatTokenCount(cachedInput)}`);
     }
     if (usage.output_tokens && usage.output_tokens > 0) {
-      breakdown.push(`out: ${formatTokenCount(usage.output_tokens)}`);
+      breakdown.push(`출력: ${formatTokenCount(usage.output_tokens)}`);
     }
 
     if (breakdown.length > 0) {
@@ -229,7 +229,7 @@ export function renderTokenLine(data: HudData): string | null {
         ? theme.warning(`${ctx.percent}%`) 
         : theme.success(`${ctx.percent}%`);
     parts.push(
-      `Ctx: ${bar} ${percentDisplay} (${formatTokenCount(ctx.used)}/${formatTokenCount(ctx.total)})`
+      `컨텍스트: ${bar} ${percentDisplay} (${formatTokenCount(ctx.used)}/${formatTokenCount(ctx.total)})`
     );
     // Show compact count if any compactions occurred
     if (ctx.compactCount > 0) {
@@ -246,7 +246,7 @@ export function renderTokenLine(data: HudData): string | null {
         ? theme.warning(`${percent}%`) 
         : theme.success(`${percent}%`);
     parts.push(
-      `Ctx: ${bar} ${percentDisplay} (${formatTokenCount(totalTokens)}/${formatTokenCount(total)})`
+      `컨텍스트: ${bar} ${percentDisplay} (${formatTokenCount(totalTokens)}/${formatTokenCount(total)})`
     );
   }
 
@@ -270,12 +270,12 @@ export function renderSessionDetailLine(data: HudData): string | null {
     if (displayPath.length > 50) {
       displayPath = '…' + displayPath.slice(-49);
     }
-    parts.push(colors.dim('Dir: ') + theme.value(displayPath));
+    parts.push(colors.dim('디렉토리: ') + theme.value(displayPath));
   }
 
   // Show session ID if available
   if (session?.id) {
-    parts.push(colors.dim('Session: ') + theme.info(formatSessionId(session.id)));
+    parts.push(colors.dim('세션: ') + theme.info(formatSessionId(session.id)));
   }
   
   // Show CLI version if available
@@ -285,7 +285,7 @@ export function renderSessionDetailLine(data: HudData): string | null {
   
   // Show model provider if available
   if (session?.modelProvider) {
-    parts.push(colors.dim('Provider: ') + theme.value(session.modelProvider));
+    parts.push(colors.dim('제공자: ') + theme.value(session.modelProvider));
   }
 
   return parts.length > 0 ? parts.join(` ${colors.dim(icons.pipe)} `) : null;

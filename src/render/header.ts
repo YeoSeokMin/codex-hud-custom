@@ -39,7 +39,7 @@ function renderCompactLayout(data: HudData, layout: LayoutConfig, width: number)
   // Quick stats (just MCP count)
   const mcpCount = data.project.mcpCount;
   if (mcpCount > 0) {
-    parts.push(theme.info(`${mcpCount}`) + colors.dim(' MCPs'));
+    parts.push(theme.info(`${mcpCount}`) + colors.dim(' MCP'));
   }
   
   // Duration
@@ -124,7 +124,7 @@ function renderExpandedLayout(data: HudData, layout: LayoutConfig, width: number
   const filteredActivityLines = activityLines.filter(line => {
     // Skip if it starts with token/ctx indicators or Dir:/Session: 
     // (we already rendered these explicitly above)
-    return !line.includes('Tokens:') && !line.includes('Dir: ') && !line.includes('Session: ');
+    return !line.includes('토큰:') && !line.includes('디렉토리: ') && !line.includes('세션: ');
   });
   lines.push(...filteredActivityLines);
   
@@ -138,7 +138,7 @@ function renderExpandedLayout(data: HudData, layout: LayoutConfig, width: number
 function renderOverviewLayout(data: HudData, layout: LayoutConfig): string[] {
   const overview = data.overview;
   if (!overview || overview.sessions.length === 0) {
-    return [colors.dim('No active sessions')];
+    return [colors.dim('활성 세션 없음')];
   }
 
   return overview.sessions.map((session) => {
@@ -146,10 +146,10 @@ function renderOverviewLayout(data: HudData, layout: LayoutConfig): string[] {
     const ctx = session.contextUsage;
     const ctxDisplay = ctx
       ? `${coloredBar(ctx.percent, layout.barWidth)} ${coloredPercent(ctx.percent)}`
-      : colors.dim('Ctx: --');
+      : colors.dim('컨텍스트: --');
 
-    const ctxLabel = ctx ? colors.dim('Ctx ') : '';
-    const sessionLabel = colors.dim('Session: ');
+    const ctxLabel = ctx ? colors.dim('컨텍스트 ') : '';
+    const sessionLabel = colors.dim('세션: ');
     return `${ctxLabel}${ctxDisplay} ${sessionLabel}${theme.info(shortId)}`;
   });
 }

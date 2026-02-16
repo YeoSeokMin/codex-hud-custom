@@ -19,19 +19,23 @@ function formatDuration(startTime: Date): string {
   const diffSec = Math.floor(diffMs / 1000);
   const diffMin = Math.floor(diffSec / 60);
   const diffHour = Math.floor(diffMin / 60);
+  const remainMin = diffMin % 60;
 
   if (diffHour > 0) {
-    return `${diffHour}h${diffMin % 60}m`;
+    return `${diffHour}시간 ${remainMin}분`;
   }
   if (diffMin > 0) {
-    return `${diffMin}m`;
+    return `${diffMin}분`;
   }
-  return `${diffSec}s`;
+  if (diffSec > 0) {
+    return `${diffSec}초`;
+  }
+  return '1분 미만';
 }
 
 /**
  * Render a compact environment summary
- * Format: 1 AGENTS.md, 3 MCPs
+ * Format: 1 AGENTS.md, 3 MCP
  */
 function renderCompactEnvironment(data: HudData): string {
   const parts: string[] = [];
@@ -42,7 +46,7 @@ function renderCompactEnvironment(data: HudData): string {
   
   const mcpCount = getMcpServerCount(data.config);
   if (mcpCount > 0) {
-    parts.push(`${mcpCount} MCPs`);
+    parts.push(`${mcpCount} MCP`);
   }
   
   return parts.length > 0 ? colors.dim(parts.join(', ')) : '';

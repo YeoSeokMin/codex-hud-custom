@@ -17,7 +17,7 @@ const HIDE_CURSOR = '\x1b[?25l';
 const SHOW_CURSOR = '\x1b[?25h';
 
 let lastStdoutFrame: string | null = null;
-const STATUS_HINT = 'Ctrl+T: Toggle • Drag: Resize';
+const STATUS_HINT = 'Ctrl+T: 전환 • 드래그: 크기조절';
 
 function applyStatusHint(lines: string[], width: number): string[] {
   if (lines.length === 0 || width <= 0) {
@@ -88,8 +88,8 @@ function limitLines(lines: string[], maxLines: number): string[] {
   const truncatedCount = lines.length - maxLines;
   const moreText =
     truncatedCount === 1
-      ? '…1 more line hidden'
-      : `…${truncatedCount} more lines hidden`;
+      ? '…1줄 더 숨김'
+      : `…${truncatedCount}줄 더 숨김`;
   const indicator = colors.dim(moreText);
   limited[limited.length - 1] = `${limited[limited.length - 1]} ${indicator}`;
   return limited;

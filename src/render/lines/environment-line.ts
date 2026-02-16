@@ -14,11 +14,11 @@ import { getMcpServerCount, getApprovalPolicyDisplay } from '../../collectors/co
 function renderWorkMode(mode: 'development' | 'production' | 'unknown'): string {
   switch (mode) {
     case 'production':
-      return theme.error('prod');
+      return theme.error('운영');
     case 'development':
-      return theme.success('dev');
+      return theme.success('개발');
     default:
-      return colors.dim('unknown');
+      return colors.dim('알수없음');
   }
 }
 
@@ -31,15 +31,15 @@ export function renderEnvironmentLine(data: HudData): string | null {
   
   // Codex-specific: Active configs count
   if (data.project.configsCount > 0) {
-    parts.push(theme.info(`${data.project.configsCount}`) + colors.dim(' configs'));
+    parts.push(theme.info(`${data.project.configsCount}`) + colors.dim(' 설정'));
   }
   
   // Codex-specific: Work mode
-  parts.push(colors.dim('mode: ') + renderWorkMode(data.project.workMode));
+  parts.push(colors.dim('모드: ') + renderWorkMode(data.project.workMode));
   
   // Codex-specific: Extensions count (MCP servers)
   if (data.project.extensionsCount > 0) {
-    parts.push(theme.info(`${data.project.extensionsCount}`) + colors.dim(' extensions'));
+    parts.push(theme.info(`${data.project.extensionsCount}`) + colors.dim(' 확장'));
   }
   
   // AGENTS.md count
@@ -54,32 +54,32 @@ export function renderEnvironmentLine(data: HudData): string | null {
   
   // Rules count (if exists)
   if (data.project.rulesCount > 0) {
-    parts.push(theme.info(`${data.project.rulesCount}`) + colors.dim(' rules'));
+    parts.push(theme.info(`${data.project.rulesCount}`) + colors.dim(' 규칙'));
   }
   
   // MCP servers count (legacy display, kept for backward compat)
   const mcpCount = getMcpServerCount(data.config);
   if (mcpCount > 0 && data.project.extensionsCount === 0) {
     // Only show if not already shown as extensions
-    parts.push(theme.info(`${mcpCount}`) + colors.dim(' MCPs'));
+    parts.push(theme.info(`${mcpCount}`) + colors.dim(' MCP'));
   }
   
   // Approval policy
   const approvalPolicy = getApprovalPolicyDisplay(data.config);
-  parts.push(colors.dim('Approval: ') + theme.value(approvalPolicy));
+  parts.push(colors.dim('승인: ') + theme.value(approvalPolicy));
   
   // Sandbox mode (if set and not default)
   if (data.config.sandbox_mode) {
     const sandbox = data.config.sandbox_mode;
     let sandboxDisplay: string;
     if (sandbox === 'danger-full-access') {
-      sandboxDisplay = theme.error('DANGER');
+      sandboxDisplay = theme.error('위험');
     } else if (sandbox === 'workspace-write') {
-      sandboxDisplay = theme.warning('ws-write');
+      sandboxDisplay = theme.warning('작업공간쓰기');
     } else {
       sandboxDisplay = theme.info(sandbox);
     }
-    parts.push(colors.dim('Sandbox: ') + sandboxDisplay);
+    parts.push(colors.dim('샌드박스: ') + sandboxDisplay);
   }
   
   if (parts.length === 0) {
